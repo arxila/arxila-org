@@ -30,6 +30,9 @@ document.addEventListener('DOMContentLoaded', function () {
     securityLevel: 'strict',
     theme: 'base',
     fontFamily: getComputedStyle(document.body).fontFamily,
+    // Labels wrap at 320 pixels, not Mermaid's 120: paths such as ~/.claude/agents/acme-reviewer.md stay on one line,
+    // and a diagram's own <br> decide where they break.
+    flowchart: { wrappingWidth: 320 },
     themeVariables: {
       darkMode: true,
       background: v('--bg'),
