@@ -24,7 +24,7 @@
 {{- $src := $dest -}}
 {{- if not (or $u.IsAbs (hasPrefix $dest "/") (hasPrefix $dest "data:")) -}}
   {{- with .PageInner.File -}}
-    {{- $target := path.Join .Dir $u.Path -}}
+    {{- $target := path.Join .Dir $u.Path | strings.TrimPrefix "/" -}}  {{- /* .Dir is "/" at the content root */ -}}
     {{- $asset := printf "%s/%s" (site.Params.repository.assets | default "_repository") $target -}}
     {{- with resources.Get $asset -}}
       {{- $src = .RelPermalink -}}

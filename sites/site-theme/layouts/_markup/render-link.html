@@ -29,7 +29,7 @@
 {{- $page := .PageInner -}}
 {{- if not (or $u.IsAbs (eq $dest "") (hasPrefix $dest "#") (hasPrefix $dest "/") (hasPrefix $dest "mailto:")) -}}
   {{- with $page.File -}}
-    {{- $target := path.Join .Dir $u.Path -}}
+    {{- $target := path.Join .Dir $u.Path | strings.TrimPrefix "/" -}}  {{- /* .Dir is "/" at the content root */ -}}
     {{- $lookup := $target -}}
     {{- if eq (path.Base $target) "README.md" -}}{{- $lookup = path.Dir $target -}}{{- end -}}
     {{- if eq $lookup "." -}}{{- $lookup = "/" -}}{{- end -}}
