@@ -94,7 +94,8 @@ differ from the files' paths, with `permalinks` (for example `/:sections[1:]/:co
 - **Images** given by a relative path are published from the repository's files; a missing one fails the build.
 - **Headings** get GitHub's ids (`autoHeadingIDType = "github"`), so anchors work on both, and a `#` link on hover.
 - **Alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) are shown as GitHub shows them.
-- **Code** is highlighted at build time (no JavaScript), with a Copy button.
+- **Code** is highlighted at build time (no JavaScript), with a Copy button, by the theme's code block hook (whatever
+  the site's `markup.highlight` says: Hugo does not apply a theme's `markup` settings to the sites using it).
 - **Mermaid** blocks are drawn in the browser (see "Mermaid"); without JavaScript, their source shows as text.
 - Raw HTML in Markdown is left out (Hugo's default): GitHub would not show most of it either. A site that wants a
   richer home page than Markdown gives can have its own `layouts/home.html`.
