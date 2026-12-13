@@ -1,0 +1,31 @@
+{{- /*
+  =========================================================================
+
+  Copyright (c) 2026 Arxila OSS (https://arxila.io)
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+  implied. See the License for the specific language governing
+  permissions and limitations under the License.
+
+  =========================================================================
+*/ -}}
+{{- /* The page's title: the text of the first h1 of its content (the Markdown files of a repository have no front
+       matter, see README.md); else its title (front matter, or the one Hugo gives sections); else the site's. */ -}}
+{{- $t := "" -}}
+{{- if eq .Kind "404" -}}
+  {{- $t = "Page not found" -}}
+{{- else -}}
+  {{- with findRESubmatch `(?s)<h1[^>]*>(.*?)</h1>` .Content 1 -}}
+    {{- $t = index (index . 0) 1 | plainify | htmlUnescape | strings.TrimSpace -}}
+  {{- end -}}
+{{- end -}}
+{{- $t = $t | default .Title | default site.Title -}}
+{{- return $t -}}

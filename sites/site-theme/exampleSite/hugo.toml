@@ -1,0 +1,108 @@
+#
+# =========================================================================
+#
+#   Copyright (c) 2026 Arxila OSS (https://arxila.io)
+#
+#   Licensed under the Apache License, Version 2.0 (the "License");
+#   you may not use this file except in compliance with the License.
+#   You may obtain a copy of the License at
+#
+#       http://www.apache.org/licenses/LICENSE-2.0
+#
+#   Unless required by applicable law or agreed to in writing, software
+#   distributed under the License is distributed on an "AS IS" BASIS,
+#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+#   implied. See the License for the specific language governing
+#   permissions and limitations under the License.
+#
+# =========================================================================
+#
+
+# Example site of the Arxila site theme: shows every element the theme styles, and how a site presents the Markdown
+# documentation of a repository (here the made-up repository in repo/). Built by the theme's CI; locally:
+#   hugo server --source sites/site-theme/exampleSite      (from the root of arxila-org)
+
+baseURL = "https://example.arxila.io/"
+title = "example"
+theme = "site-theme"
+themesDir = "../.."
+disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
+
+[params]
+tagline = "an example of the Arxila site theme"
+description = "An example site of the Arxila site theme."
+version = "v1.0.0"
+logo = "site-theme/arxila-symbol.svg"
+faviconSVG = "site-theme/arxila-symbol.svg"
+footer = "example is open source software by [Arxila OSS](https://arxila.io), under the Apache License 2.0."
+
+[params.repository]
+url = "https://github.com/arxila/example"
+ref = "v1.0.0"
+dir = "repo"
+assets = "_repository"
+
+# Documentation pages at /<page>/ and /cookbook/<recipe>/, the documentation's index at /docs/.
+[permalinks.page]
+docs = "/:sections[1:]/:contentbasename/"
+[permalinks.section]
+docs = "/:sections[1:]/"
+[[cascade]]
+url = "/docs/"
+[cascade.target]
+path = "/docs"
+
+[[menus.main]]
+name = "Docs"
+pageRef = "/docs"
+weight = 10
+[[menus.main]]
+name = "Cookbook"
+pageRef = "/docs/cookbook"
+weight = 20
+
+[[menus.docs]]
+name = "Overview"
+pageRef = "/docs"
+weight = 10
+[[menus.docs]]
+name = "Guide"
+pageRef = "/docs/guide"
+weight = 20
+[[menus.docs]]
+name = "Cookbook"
+pageRef = "/docs/cookbook"
+weight = 30
+identifier = "cookbook"
+[[menus.docs]]
+name = "A recipe"
+pageRef = "/docs/cookbook/a-recipe"
+parent = "cookbook"
+weight = 10
+[[menus.docs]]
+name = "Security"
+pageRef = "/security"
+weight = 40
+
+# The content folder mirrors the repository, so that the links between its Markdown files work as they do on GitHub:
+# docs/ is content/docs/, SECURITY.md is content/security.md; each README.md is its folder's page (_index.md).
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "repo/docs"
+target = "content/docs"
+files = ["! **README.md", "! images/**"]
+[[module.mounts]]
+source = "repo/docs/README.md"
+target = "content/docs/_index.md"
+[[module.mounts]]
+source = "repo/docs/cookbook/README.md"
+target = "content/docs/cookbook/_index.md"
+[[module.mounts]]
+source = "repo/SECURITY.md"
+target = "content/security.md"
+# The repository's files, for links and images to files that are not pages (params.repository.assets).
+[[module.mounts]]
+source = "repo"
+target = "assets/_repository"

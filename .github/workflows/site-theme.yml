@@ -1,0 +1,58 @@
+#
+# =========================================================================
+#
+#   Copyright (c) 2026 Arxila OSS (https://arxila.io)
+#
+#   Licensed under the Apache License, Version 2.0 (the "License");
+#   you may not use this file except in compliance with the License.
+#   You may obtain a copy of the License at
+#
+#       http://www.apache.org/licenses/LICENSE-2.0
+#
+#   Unless required by applicable law or agreed to in writing, software
+#   distributed under the License is distributed on an "AS IS" BASIS,
+#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+#   implied. See the License for the specific language governing
+#   permissions and limitations under the License.
+#
+# =========================================================================
+#
+
+# Builds the example site of the Arxila site theme (sites/site-theme), which shows every element the theme styles:
+# a broken template, link or anchor fails it, before any site takes the theme.
+
+name: Site theme
+
+on:
+  push:
+    paths: ['sites/**', '.github/workflows/site-theme.yml']
+  pull_request:
+    paths: ['sites/**', '.github/workflows/site-theme.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Hugo is downloaded from its GitHub release and checked against this checksum (of the release's
+  # hugo_<version>_linux-amd64.tar.gz, from its hugo_<version>_checksums.txt).
+  HUGO_VERSION: 0.172.2
+  HUGO_SHA256: 8f27e562529248dad36756f6f21a9b9564bf0bfa0e6e1c7157c35c8469e32980
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Hugo
+        run: |
+          archive="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/$archive"
+          echo "${HUGO_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/hugo"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/hugo" hugo
+          echo "$RUNNER_TEMP/hugo" >> "$GITHUB_PATH"
+
+      - name: Build the example site
+        run: hugo --panicOnWarning --source sites/site-theme/exampleSite --destination "$RUNNER_TEMP/public"

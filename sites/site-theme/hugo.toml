@@ -1,0 +1,44 @@
+#
+# =========================================================================
+#
+#   Copyright (c) 2026 Arxila OSS (https://arxila.io)
+#
+#   Licensed under the Apache License, Version 2.0 (the "License");
+#   you may not use this file except in compliance with the License.
+#   You may obtain a copy of the License at
+#
+#       http://www.apache.org/licenses/LICENSE-2.0
+#
+#   Unless required by applicable law or agreed to in writing, software
+#   distributed under the License is distributed on an "AS IS" BASIS,
+#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+#   implied. See the License for the specific language governing
+#   permissions and limitations under the License.
+#
+# =========================================================================
+#
+
+# Configuration of the Arxila site theme, merged into every site that uses it (see README.md).
+
+[module.hugoVersion]
+# The version the theme is built and tested with (layouts, render hooks and mounts as Hugo has them since then).
+min = "0.172.0"
+
+[markup.goldmark.parser]
+# Heading ids as GitHub makes them, so that an anchor works on GitHub and on the site alike.
+autoHeadingIDType = "github"
+
+[markup.goldmark.parser.attribute]
+block = false
+title = false
+
+[markup.highlight]
+# Highlighting rendered at build time, with classes styled by the theme's CSS: no JavaScript.
+noClasses = false
+codeFences = true
+guessSyntax = false
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 3
+ordered = false

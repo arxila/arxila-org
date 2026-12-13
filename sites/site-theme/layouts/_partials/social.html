@@ -1,0 +1,38 @@
+{{- /*
+  =========================================================================
+
+  Copyright (c) 2026 Arxila OSS (https://arxila.io)
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+  implied. See the License for the specific language governing
+  permissions and limitations under the License.
+
+  =========================================================================
+*/ -}}
+{{- /* Link previews (Open Graph, Twitter cards). The image is the site's static/cards/<page path>.png when it exists
+       (static/cards/cookbook/monorepo.png for /cookbook/monorepo/; static/cards/index.png for the home page), else
+       the site's params.card. See README.md, "Link previews". */ -}}
+{{- $p := .page -}}
+{{- $path := strings.Trim $p.RelPermalink "/" | default "index" -}}
+{{- $image := "" -}}
+{{- $card := printf "cards/%s.png" $path -}}
+{{- if os.FileExists (path.Join "static" $card) -}}{{- $image = $card -}}{{- else -}}{{- $image = site.Params.card -}}{{- end -}}
+<meta property="og:type" content="{{ if $p.IsHome }}website{{ else }}article{{ end }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ .title }}">
+{{ with .description }}<meta property="og:description" content="{{ . }}">{{ end }}
+<meta property="og:url" content="{{ $p.Permalink }}">
+{{ with $image -}}
+<meta property="og:image" content="{{ . | absURL }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- else -}}
+<meta name="twitter:card" content="summary">
+{{- end }}

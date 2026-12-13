@@ -1,0 +1,60 @@
+{{- /*
+  =========================================================================
+
+  Copyright (c) 2026 Arxila OSS (https://arxila.io)
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+  implied. See the License for the specific language governing
+  permissions and limitations under the License.
+
+  =========================================================================
+*/ -}}
+{{- /* Links between the repository's Markdown files, as GitHub reads them, become links between the site's pages:
+       - a relative link is resolved against the folder of the page's file, as the content folder mirrors the
+         repository (README.md, "Mounting a repository"); a README.md stands for its folder's page;
+       - to a page: its URL, and the anchor must exist in it;
+       - to any other file or folder of the repository (params.repository.assets): its GitHub URL at params.repository.ref;
+       - otherwise the build fails. Absolute URLs, site paths ("/...") and anchors of the same page are kept. */ -}}
+{{- $dest := .Destination -}}
+{{- $u := urls.Parse $dest -}}
+{{- $href := $dest -}}
+{{- $page := .PageInner -}}
+{{- if not (or $u.IsAbs (eq $dest "") (hasPrefix $dest "#") (hasPrefix $dest "/") (hasPrefix $dest "mailto:")) -}}
+  {{- with $page.File -}}
+    {{- $target := path.Join .Dir $u.Path -}}
+    {{- $lookup := $target -}}
+    {{- if eq (path.Base $target) "README.md" -}}{{- $lookup = path.Dir $target -}}{{- end -}}
+    {{- if eq $lookup "." -}}{{- $lookup = "/" -}}{{- end -}}
+    {{- with site.GetPage $lookup -}}
+      {{- $href = .RelPermalink -}}
+      {{- with $u.Fragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+      {{- if $u.Fragment -}}
+        {{- if not (in .Fragments.Identifiers $u.Fragment) -}}
+          {{- errorf "%s: link %q: no heading with id %q in %s" $page.File.Path $dest $u.Fragment $lookup -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $repo := site.Params.repository -}}
+      {{- $asset := printf "%s/%s" ($repo.assets | default "_repository") $target -}}
+      {{- $kind := "" -}}
+      {{- /* A folder first: resources.Get also finds a folder. */ -}}
+      {{- if resources.Match (printf "%s/**" $asset) -}}{{- $kind = "tree" -}}{{- else if resources.Get $asset -}}{{- $kind = "blob" -}}{{- end -}}
+      {{- if and $kind $repo.url -}}
+        {{- $href = printf "%s/%s/%s/%s" $repo.url $kind ($repo.ref | default "main") $target -}}
+        {{- with $u.Fragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+      {{- else -}}
+        {{- errorf "%s: link %q: no page or repository file %q" $page.File.Path $dest $target -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}
