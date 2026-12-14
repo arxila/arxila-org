@@ -84,7 +84,7 @@ differ from the files' paths, with `permalinks` (for example `/:sections[1:]/:co
 
 - **Titles**: the text of a page's first `#` heading; else its title (front matter, or the one Hugo gives sections).
 - **Descriptions** (meta description, link previews): its front matter `description`; else its first paragraph, as
-  text, cut at 200 characters.
+  text. A longer one than 200 characters is cut after its last full sentence within them (else at 200, with "…").
 - **Links**: a relative link is resolved against the folder of the page's file, as GitHub does:
   - to a page (a `.md` file, or a `README.md` for its folder's page): that page's URL; an anchor must exist there;
   - to any other file or folder of the repository: its GitHub URL at `params.repository.ref`;
@@ -113,9 +113,13 @@ differ from the files' paths, with `permalinks` (for example `/:sections[1:]/:co
 
 ## Link previews
 
-Every page has Open Graph and Twitter card tags: title, description, URL, and an image when there is one: the site's
-`static/cards/<page path>.png` (`static/cards/cookbook/monorepo.png` for `/cookbook/monorepo/`,
-`static/cards/index.png` for the home page), else `params.card`. 1200 × 630 pixels.
+Every page has Open Graph and Twitter card tags: title (the home page's: the site's title and `params.tagline`),
+description, URL, and an image when there is one: the site's `static/cards/<page path>.png`
+(`static/cards/cookbook/monorepo.png` for `/cookbook/monorepo/`, `static/cards/index.png` for the home page), else
+`params.card`. 1200 × 630 pixels. The image's size is read from the file (`og:image:width`, `og:image:height`, so
+that it shows large the first time a link is shared), and its description (`og:image:alt`, `twitter:image:alt`) is
+the page's title on its own card, the site's on `params.card`. Pages but the 404 page also let search engines show
+large images from them (`robots`: `max-image-preview:large`).
 
 ## Mermaid
 

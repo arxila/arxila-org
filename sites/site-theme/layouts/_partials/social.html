@@ -24,7 +24,9 @@
 {{- $path := strings.Trim $p.RelPermalink "/" | default "index" -}}
 {{- $image := "" -}}
 {{- $card := printf "cards/%s.png" $path -}}
-{{- if os.FileExists (path.Join "static" $card) -}}{{- $image = $card -}}{{- else -}}{{- $image = site.Params.card -}}{{- end -}}
+{{- /* The image's description (og:image:alt): the page's title on its own card, the site's on the shared one. */ -}}
+{{- $alt := .siteTitle -}}
+{{- if os.FileExists (path.Join "static" $card) -}}{{- $image = $card -}}{{- $alt = .title -}}{{- else -}}{{- $image = site.Params.card -}}{{- end -}}
 <meta property="og:type" content="{{ if $p.IsHome }}website{{ else }}article{{ end }}">
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:title" content="{{ .title }}">
@@ -32,7 +34,14 @@
 <meta property="og:url" content="{{ $p.Permalink }}">
 {{ with $image -}}
 <meta property="og:image" content="{{ . | absURL }}">
+{{- /* Its size, so that sites that have not fetched the image yet still show it large on the first share. */ -}}
+{{- with images.Config (path.Join "static" .) }}
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+{{- end }}
+<meta property="og:image:alt" content="{{ $alt }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="{{ $alt }}">
 {{- else -}}
 <meta name="twitter:card" content="summary">
 {{- end }}

@@ -17,12 +17,20 @@
 
   =========================================================================
 */ -}}
-{{- /* The page's description: its front matter description; else its first paragraph, as text; else the site's. */ -}}
+{{- /* The page's description: its front matter description; else its first paragraph, as text; else the site's. A
+       longer one is cut after its last full sentence within 200 characters (else at 200, with "…"). */ -}}
 {{- $d := .Description -}}
 {{- if and (not $d) (ne .Kind "404") -}}
   {{- with findRESubmatch `(?s)<p>(.*?)</p>` .Content 1 -}}
     {{- $d = index (index . 0) 1 | plainify | htmlUnescape | strings.TrimSpace -}}
   {{- end -}}
 {{- end -}}
-{{- $d = $d | default site.Params.description | default "" | replaceRE `\s+` " " | truncate 200 -}}
+{{- $d = $d | default site.Params.description | default "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- if gt (strings.RuneCount $d) 200 -}}
+  {{- with findRESubmatch `^(.{40,199}[.!?])\s` (substr $d 0 201) 1 -}}
+    {{- $d = index (index . 0) 1 -}}
+  {{- else -}}
+    {{- $d = truncate 200 $d -}}
+  {{- end -}}
+{{- end -}}
 {{- return $d -}}

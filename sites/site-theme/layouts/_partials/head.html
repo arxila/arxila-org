@@ -24,10 +24,13 @@
 {{- /* Nothing is loaded from other hosts (no fonts, scripts or images): see README.md, "Privacy". Mermaid writes
        inline styles into its diagrams, hence 'unsafe-inline' for styles only. */}}
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>{{ if .IsHome }}{{ site.Title }}{{ with site.Params.tagline }}: {{ . }}{{ end }}{{ else }}{{ $title }} · {{ site.Title }}{{ end }}</title>
+{{- /* The home page is shared under the site's full title ("aiplam: AI Playbook Manager"), the others under their own. */ -}}
+{{- $siteTitle := printf "%s%s" site.Title (cond (ne (site.Params.tagline | default "") "") (printf ": %s" site.Params.tagline) "") }}
+<title>{{ if .IsHome }}{{ $siteTitle }}{{ else }}{{ $title }} · {{ site.Title }}{{ end }}</title>
 {{ with $description }}<meta name="description" content="{{ . }}">{{ end }}
 <link rel="canonical" href="{{ .Permalink }}">
-{{ partial "social.html" (dict "page" . "title" (cond .IsHome site.Title $title) "description" $description) }}
+{{ if ne .Kind "404" }}<meta name="robots" content="max-image-preview:large">{{ end }}
+{{ partial "social.html" (dict "page" . "title" (cond .IsHome $siteTitle $title) "siteTitle" $siteTitle "description" $description) }}
 {{ with site.Params.favicon }}<link rel="icon" href="{{ . | relURL }}">{{ end }}
 {{ with site.Params.faviconSVG }}<link rel="icon" href="{{ . | relURL }}" type="image/svg+xml">{{ end }}
 {{ with site.Params.appleTouchIcon }}<link rel="apple-touch-icon" href="{{ . | relURL }}">{{ end }}
