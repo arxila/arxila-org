@@ -151,8 +151,9 @@ hugo --panicOnWarning --source sites/site-theme/exampleSite --destination /tmp/s
 
 CI (`.github/workflows/site-theme.yml`) builds it on every change to `sites/`.
 
-Versions are tags with this folder as a prefix, as Go requires for a module in a folder of a repository:
-`sites/site-theme/v1.0.0`.
+Versions are annotated tags with this folder as a prefix, as Go requires for a module in a folder of a repository:
+`sites/site-theme/v1.0.0`. Go's module proxy may not see a new tag at once: `hugo mod get` in a site then keeps the
+previous version without an error, so check that it prints `upgraded ... => vX.Y.Z`, and run it again later if not.
 
 Every file starts with the Apache License header, as the rest of Arxila's. Mermaid is distributed under the MIT
 License (`static/site-theme/mermaid/LICENSE`).
