@@ -96,9 +96,20 @@ differ from the files' paths, with `permalinks` (for example `/:sections[1:]/:co
 - **Alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) are shown as GitHub shows them.
 - **Code** is highlighted at build time (no JavaScript), with a Copy button, by the theme's code block hook (whatever
   the site's `markup.highlight` says: Hugo does not apply a theme's `markup` settings to the sites using it).
+  Commands are shown in a terminal window: `bash`, `sh`, `shell`, `zsh` and `console` blocks in the style of macOS,
+  `powershell` blocks in the style of Windows Terminal, and `text` blocks that start with a `$ ` prompt (commands with
+  their output) as a shell session, whose Copy button copies the commands only.
+- **Diagrams** can mark parts of their labels with `<b>` (titles), `<code>` (paths and names) and `<i>` (notes).
 - **Mermaid** blocks are drawn in the browser (see "Mermaid"); without JavaScript, their source shows as text.
 - Raw HTML in Markdown is left out (Hugo's default): GitHub would not show most of it either. A site that wants a
   richer home page than Markdown gives can have its own `layouts/home.html`.
+- **Home page**: with block attributes enabled (`[markup.goldmark.parser.attribute] block = true` in the site's
+  `hugo.toml`), a home page that starts with its `# title`, a paragraph marked `{.lead}` (or several) and, optionally, a
+  paragraph of links marked `{.actions}` (shown as buttons, the first one highlighted) gets them in a hero box; a
+  title `name: description` shows the name in the accent colour, and bold text in the leads (a term they introduce)
+  is shown in the colour of the card titles. Sections
+  (`## ...`) get larger orange titles, and lists marked `{.cards}` are shown as cards, whose first bold text is the
+  title; four cards are laid out two by two.
 
 ## Link previews
 

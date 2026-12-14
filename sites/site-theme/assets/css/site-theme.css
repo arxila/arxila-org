@@ -41,6 +41,9 @@
   --code-string: #A8D5A2;
   --code-name: #9CC5E8;
   --code-number: #E6B673;
+  --strong: #C9D4E2;         /* bold text: a cool light grey, apart from the cream of the text */
+  --body: #DFD9CF;           /* the text of pages: the cream, slightly greyer, so that it does not glare */
+  --code-text: #D0CCC5;      /* code outside terminal windows: greyer still */
 
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --header-height: 56px;
@@ -59,6 +62,8 @@ body {
 }
 
 a { color: var(--accent); }
+strong, b { color: var(--strong); }
+a strong, a b { color: inherit; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
 .skip {
@@ -78,7 +83,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 }
 
 .site-header .bar, .site-footer .bar {
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
   display: flex;
@@ -139,7 +144,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 /* Documentation pages: menu, content, table of contents */
 
 .layout {
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
   display: grid;
@@ -189,25 +194,26 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .toc a:hover { color: var(--text); }
 
 .content { min-width: 0; padding-top: 32px; }
-.doc { max-width: 760px; }
+.doc { max-width: 860px; line-height: 1.7; color: var(--body); }
+.doc :is(h1, h2, h3, h4) { color: var(--text); }
 
-.doc h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 20px; }
+.doc h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 32px; }
 .doc h2 { font-size: 1.5rem; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 .doc h3 { font-size: 1.18rem; margin: 32px 0 10px; }
 .doc h4 { font-size: 1rem; margin: 24px 0 8px; }
 .doc h2, .doc h3, .doc h4 { line-height: 1.3; }
 
-.doc .anchor {
+.doc .anchor, .landing .anchor {
   margin-left: 6px;
   color: var(--muted-faint);
   text-decoration: none;
   font-weight: 400;
   opacity: 0;
 }
-.doc :is(h2, h3, h4):hover .anchor, .doc .anchor:focus-visible { opacity: 1; }
+:is(.doc, .landing) :is(h2, h3, h4):hover .anchor, :is(.doc, .landing) .anchor:focus-visible { opacity: 1; }
 
-.doc p, .doc ul, .doc ol { margin: 0 0 14px; }
-.doc li { margin: 4px 0; }
+.doc p, .doc ul, .doc ol { margin: 0 0 20px; }
+.doc li, .landing :is(ul, ol):not(.cards) > li { margin: 10px 0; }
 .doc li > p { margin: 0 0 6px; }
 .doc img { max-width: 100%; height: auto; }
 .doc hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
@@ -247,7 +253,10 @@ code {
   border-radius: 6px;
   padding: 1px 5px;
   overflow-wrap: anywhere;
+  color: var(--code-text);
 }
+/* In tables, code is never broken inside a word: the column is as wide as its longest value. */
+.doc td code { overflow-wrap: normal; }
 
 pre {
   position: relative;
@@ -265,7 +274,8 @@ pre code, .highlight pre code {
   border-radius: 0;
   overflow-wrap: normal;
   white-space: pre;
-  line-height: 1.5;
+  font-size: .8rem;
+  line-height: 1.55;
 }
 .highlight { margin: 0 0 16px; }
 .highlight pre { margin: 0; }
@@ -286,8 +296,80 @@ pre .copy {
 pre:hover .copy, pre .copy:focus-visible { opacity: 1; }
 pre .copy:hover { color: var(--text); border-color: var(--orange); }
 
+/* Terminal windows (the code block hook): commands on a near-black background. Shell commands in the style of a macOS
+   terminal (three dots, the title centred); PowerShell in the style of Windows Terminal (a tab, the controls on the
+   right). */
+.terminal {
+  margin: 0 0 20px;
+  border: 1px solid #3A3F47;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0E1116;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+.terminal-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  background: #2A2E35;
+  border-bottom: 1px solid #000;
+}
+.terminal-dots { display: flex; gap: 8px; }
+.terminal-dots i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; }
+.terminal-dots i:nth-child(2) { background: #FEBC2E; }
+.terminal-dots i:nth-child(3) { background: #28C840; }
+.terminal-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: .75rem system-ui, sans-serif;
+  color: #A9B0BA;
+  pointer-events: none;
+}
+.terminal .highlight, .terminal pre { margin: 0; border: 0; border-radius: 0; background: transparent; }
+.terminal pre code { padding: 14px 16px; line-height: 1.75; }
+
+.terminal-windows { border-radius: 8px; border-color: #3B3B3B; background: #0C0C0C; }
+.terminal-windows .terminal-bar { height: 34px; padding: 0 0 0 8px; align-items: flex-end; background: #202020; border-bottom: 0; }
+.terminal-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 28px 0 10px;
+  border-radius: 6px 6px 0 0;
+  background: #0C0C0C;
+  font: .75rem "Segoe UI", system-ui, sans-serif;
+  color: #E6E6E6;
+}
+.terminal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  border-radius: 3px;
+  background: #012456;
+  color: #FFFFFF;
+  font: 700 .55rem var(--mono);
+}
+.terminal-controls { display: flex; align-self: stretch; margin-left: auto; }
+.terminal-controls i { position: relative; width: 44px; }
+.terminal-controls i::before, .terminal-controls i::after { content: ""; position: absolute; left: 50%; top: 50%; }
+.terminal-controls .minimize::before { width: 10px; height: 1px; margin: 0 0 0 -5px; background: #C8C8C8; }
+.terminal-controls .maximize::before { width: 9px; height: 9px; margin: -5px 0 0 -5px; border: 1px solid #C8C8C8; }
+.terminal-controls .close::before, .terminal-controls .close::after {
+  width: 12px; height: 1px; margin: 0 0 0 -6px; background: #C8C8C8; transform: rotate(45deg);
+}
+.terminal-controls .close::after { transform: rotate(-45deg); }
+
 /* Chroma (Hugo's highlighting), classes as Hugo writes them */
-.chroma { color: var(--text); }
+.chroma { color: var(--code-text); }
+.terminal .chroma { color: var(--text); }
 .chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nt, .ow) { color: var(--accent); }
 .chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s1, .s2, .se, .sh, .si, .sx, .sr, .ss) { color: var(--code-string); }
 .chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: var(--muted-faint); font-style: italic; }
@@ -295,6 +377,7 @@ pre .copy:hover { color: var(--text); border-color: var(--orange); }
 .chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .na, .no) { color: var(--code-number); }
 .chroma :is(.nv, .vc, .vg, .vi, .vm) { color: var(--code-name); }
 .chroma .gp { color: var(--muted-faint); user-select: none; }
+.chroma .go { color: var(--muted); }
 .chroma :is(.gi) { color: var(--code-string); }
 .chroma :is(.gd, .err) { color: #E88A8A; }
 .chroma .ln, .chroma .lnt { color: var(--muted-faint); margin-right: 12px; }
@@ -309,6 +392,22 @@ pre.mermaid {
 }
 pre.mermaid[data-processed] { font: inherit; color: inherit; white-space: normal; }
 pre.mermaid svg { max-width: 100%; height: auto; }
+/* Inside diagrams (Mermaid's label classes, not scoped to pre.mermaid, as Mermaid also measures labels outside it):
+   <code> for paths and names, in the code font and colour; <i> for explanations, dimmed; edge labels in italics. */
+:is(.nodeLabel, .edgeLabel, .cluster-label) code {
+  display: inline;
+  white-space: nowrap;
+  line-height: inherit;
+  font-family: var(--mono);
+  font-size: .88em;
+  color: var(--code-name);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+:is(.nodeLabel, .cluster-label) :is(i, em) { color: var(--muted); }
+:is(.nodeLabel, .cluster-label) :is(b, strong) { color: var(--text); font-weight: 700; }
+.edgeLabel :is(p, span) { font-style: italic; color: var(--muted) !important; }
 
 /* Tables */
 
@@ -344,25 +443,70 @@ pre.mermaid svg { max-width: 100%; height: auto; }
 
 /* Home pages (a site's content/_index.md): wide, with the same elements */
 
-.landing { max-width: 960px; margin: 0 auto; padding: 48px 20px 0; }
+.landing { max-width: 960px; margin: 0 auto; padding: 48px 20px 0; color: var(--body); }
+.landing h1 { color: var(--text); }
 .landing h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 16px; }
-.landing h2 {
-  margin: 48px 0 12px;
-  font-size: .8rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--muted);
+/* The hero box (home layout): the title, the lead paragraph and the action buttons, over a faint orange glow. */
+.hero {
+  margin: 0 0 48px;
+  padding: 48px 52px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 0%, rgba(242, 154, 46, .16), transparent 60%),
+    linear-gradient(180deg, var(--surface), #1C2738);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .25);
 }
-.landing .lead { font-size: 1.2rem; color: var(--muted); max-width: 720px; }
+.hero h1 { font-size: 2.9rem; letter-spacing: -.01em; margin: 0 0 20px; }
+.hero-name { color: var(--accent); }
+.hero-sep { color: var(--muted-faint); }
+.landing .hero .lead { margin: 0; font-size: 1.2rem; color: #D3DAE4; }
+.landing .hero .lead + .lead { margin-top: 16px; }
+/* A term the hero introduces (**AI playbooks**): in the colour of the card titles. */
+.hero .lead strong { color: var(--code-name); }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
+.hero .actions a {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hero .actions a:hover { border-color: var(--accent); }
+.hero .actions a:first-child { background: var(--accent); border-color: var(--accent); color: var(--navy); }
+.hero .actions a:first-child:hover { filter: brightness(1.08); }
+/* Section titles: larger than the text, with a short orange rule above, and space to separate the sections. */
+.landing h2 {
+  margin: 64px 0 18px;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--accent);
+}
+.landing h2::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.landing .lead { font-size: 1.2rem; line-height: 1.6; color: var(--muted); margin: 28px 0 40px; }
 .landing .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+/* Four cards: two rows of two, never three and one alone. */
+.landing .cards:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(max(240px, 40%), 1fr)); }
 .landing .cards > li {
   padding: 14px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-.landing .cards > li strong { display: block; margin-bottom: 4px; }
+/* A card's title: its first bold text (a link keeps the link colour). */
+.landing .cards > li > strong:first-child { display: block; margin-bottom: 6px; font-size: 1.05rem; color: var(--code-name); }
+.landing .cards > li > strong:first-child a { color: var(--accent); }
 
 /* Narrow screens: no table of contents; the menu above the content, folded */
 
@@ -386,6 +530,8 @@ pre.mermaid svg { max-width: 100%; height: auto; }
   .main-nav a { padding: 6px 6px; }
   .main-nav a.repo span { display: none; }
   .landing h1 { font-size: 2rem; }
+  .hero { padding: 28px 22px; border-radius: 14px; }
+  .landing .hero .lead { font-size: 1.1rem; }
 }
 
 @media (max-width: 480px) {

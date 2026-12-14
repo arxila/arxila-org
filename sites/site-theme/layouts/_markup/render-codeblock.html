@@ -21,5 +21,28 @@
        given here, not in the configuration, as Hugo does not apply a theme's "markup" settings to the sites using it.
        A block without a language, or with one Hugo does not know, is plain text, never guessed. */ -}}
 {{- $opts := merge .Options (dict "noClasses" false "guessSyntax" false "lineNos" false) -}}
-{{- transform.Highlight .Inner (.Type | default "text") $opts -}}
+{{- /* Commands are shown in a terminal window: shell and PowerShell blocks, and plain text blocks that start with a
+       "$ " prompt (commands with their output), highlighted as a shell session: the prompt and the output dimmed. */ -}}
+{{- $type := .Type | default "text" -}}
+{{- $terminal := "" -}}
+{{- if in (slice "bash" "sh" "shell" "zsh" "console" "shell-session") $type -}}
+  {{- $terminal = "Terminal" -}}
+{{- else if in (slice "powershell" "pwsh" "ps1") $type -}}
+  {{- $terminal = "PowerShell" -}}
+{{- else if and (eq $type "text") (hasPrefix .Inner "$ ") -}}
+  {{- $terminal = "Terminal" -}}
+  {{- $type = "console" -}}
+{{- end -}}
+{{- if eq $terminal "PowerShell" -}}
+{{- /* PowerShell, a Windows command: a window in the style of Windows Terminal (a tab, and the controls on the right). */ -}}
+<div class="terminal terminal-windows"><div class="terminal-bar" aria-hidden="true"><span class="terminal-tab"><span class="terminal-icon">&gt;_</span>{{ $terminal }}</span><span class="terminal-controls"><i class="minimize"></i><i class="maximize"></i><i class="close"></i></span></div>
+{{- transform.Highlight .Inner $type $opts -}}
+</div>
+{{- else if $terminal -}}
+<div class="terminal"><div class="terminal-bar" aria-hidden="true"><span class="terminal-dots"><i></i><i></i><i></i></span><span class="terminal-title">{{ $terminal }}</span></div>
+{{- transform.Highlight .Inner $type $opts -}}
+</div>
+{{- else -}}
+{{- transform.Highlight .Inner $type $opts -}}
+{{- end -}}
 {{- /* */ -}}

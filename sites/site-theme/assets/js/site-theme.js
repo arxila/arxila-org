@@ -23,9 +23,25 @@
 (function () {
   'use strict';
 
+  // A shell session (commands after a "$ " prompt, with their output) copies its commands only, without the prompt:
+  // the lines after a prompt, and those that continue them (after a line ending with a backslash).
+  function textToCopy(code) {
+    var text = code.innerText;
+    if (code.getAttribute('data-lang') !== 'console') return text;
+    var commands = [];
+    var continued = false;
+    text.split('\n').forEach(function (line) {
+      if (line.indexOf('$ ') === 0) line = line.slice(2);
+      else if (!continued) return;
+      commands.push(line);
+      continued = /\\$/.test(line);
+    });
+    return commands.join('\n') + '\n';
+  }
+
   function addCopyButtons() {
     if (!navigator.clipboard) return;
-    document.querySelectorAll('article pre > code').forEach(function (code) {
+    document.querySelectorAll(':is(article, .landing) pre > code').forEach(function (code) {
       var pre = code.parentElement;
       if (pre.classList.contains('mermaid')) return;
       var button = document.createElement('button');
@@ -33,7 +49,7 @@
       button.className = 'copy';
       button.textContent = 'Copy';
       button.addEventListener('click', function () {
-        navigator.clipboard.writeText(code.innerText).then(function () {
+        navigator.clipboard.writeText(textToCopy(code)).then(function () {
           button.textContent = 'Copied';
           setTimeout(function () { button.textContent = 'Copy'; }, 1500);
         });

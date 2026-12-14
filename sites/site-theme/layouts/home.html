@@ -18,7 +18,18 @@
   =========================================================================
 */ -}}
 {{ define "main" }}
+{{- /* The home page's title, its .lead paragraphs and an optional .actions paragraph (links shown as buttons), when the
+       content starts with them, are shown in a hero box; the rest follows it. A title "name: description" shows the
+       name in the accent colour. */ -}}
+{{- $content := string .Content -}}
+{{- $hero := index (findRE `(?s)^\s*<h1[^>]*>.*?</h1>(\s*<p class="lead">.*?</p>)+(\s*<p class="actions">.*?</p>)?` $content 1) 0 | default "" -}}
 <main class="landing" id="content">
+  {{- with $hero }}
+  {{- $title := replaceRE `^(\s*<h1[^>]*>)([^<:]+):\s+` `$1<span class="hero-name">$2</span><span class="hero-sep">:</span> ` . 1 }}
+  <header class="hero">{{ $title | safeHTML }}</header>
+  {{ strings.TrimPrefix . $content | safeHTML }}
+  {{- else }}
   {{ .Content }}
+  {{- end }}
 </main>
 {{ end }}
