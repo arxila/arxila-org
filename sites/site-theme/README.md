@@ -103,7 +103,7 @@ differ from the files' paths, with `permalinks` (for example `/:sections[1:]/:co
 - **Diagrams** can mark parts of their labels with `<b>` (titles), `<code>` (paths and names) and `<i>` (notes).
 - **Mermaid** blocks are drawn in the browser (see "Mermaid"); without JavaScript, their source shows as text. A
   diagram shrinks to fit the column down to 70% of its size, so that its labels stay readable; a wider one scrolls
-  sideways.
+  sideways, and starts scrolled to its middle.
 - Raw HTML in Markdown is left out (Hugo's default): GitHub would not show most of it either. A site that wants a
   richer home page than Markdown gives can have its own `layouts/home.html`.
 - **Home page**: with block attributes enabled (`[markup.goldmark.parser.attribute] block = true` in the site's

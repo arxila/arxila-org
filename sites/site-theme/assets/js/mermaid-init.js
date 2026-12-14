@@ -52,11 +52,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
   // Each diagram can shrink to fit the column, but only down to 70% of its size, so that labels stay readable; below
-  // that, it keeps this minimum width and its box scrolls sideways (pre.mermaid in site-theme.css).
+  // that, it keeps this minimum width and its box scrolls sideways (pre.mermaid in site-theme.css), starting at its
+  // middle, where diagrams drawn from top to bottom have their first box.
   window.mermaid.run({ querySelector: 'pre.mermaid' }).then(function () {
     document.querySelectorAll('pre.mermaid svg').forEach(function (svg) {
       var box = svg.viewBox && svg.viewBox.baseVal;
-      if (box && box.width) svg.style.minWidth = Math.round(box.width * 0.7) + 'px';
+      if (!box || !box.width) return;
+      svg.style.minWidth = Math.round(box.width * 0.7) + 'px';
+      var pre = svg.closest('pre.mermaid');
+      if (pre.scrollWidth > pre.clientWidth) pre.scrollLeft = (pre.scrollWidth - pre.clientWidth) / 2;
     });
   });
 });
