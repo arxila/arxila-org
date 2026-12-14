@@ -255,8 +255,8 @@ code {
   overflow-wrap: anywhere;
   color: var(--code-text);
 }
-/* In tables, code is never broken inside a word: the column is as wide as its longest value. */
-.doc td code { overflow-wrap: normal; }
+/* In tables, code is never broken, not even at a hyphen: the column is as wide as its longest value. */
+.doc td code { overflow-wrap: normal; white-space: nowrap; }
 
 pre {
   position: relative;
@@ -332,6 +332,10 @@ pre .copy:hover { color: var(--text); border-color: var(--orange); }
 }
 .terminal .highlight, .terminal pre { margin: 0; border: 0; border-radius: 0; background: transparent; }
 .terminal pre code { padding: 14px 16px; line-height: 1.75; }
+/* Commands with their output (console blocks): long lines wrap, as a terminal wraps them, and the rest of a wrapped
+   line is indented, so that each line of the output still starts at the left. */
+.terminal code[data-lang="console"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal code[data-lang="console"] .line { display: block; padding-left: 4ch; text-indent: -4ch; }
 
 .terminal-windows { border-radius: 8px; border-color: #3B3B3B; background: #0C0C0C; }
 .terminal-windows .terminal-bar { height: 34px; padding: 0 0 0 8px; align-items: flex-end; background: #202020; border-bottom: 0; }
@@ -392,6 +396,9 @@ pre.mermaid {
 }
 pre.mermaid[data-processed] { font: inherit; color: inherit; white-space: normal; }
 pre.mermaid svg { max-width: 100%; height: auto; }
+/* A diagram is never drawn smaller than its minimum size (set by mermaid-init.js), so that its labels stay readable on
+   narrow screens: a wider diagram scrolls sideways instead, as code blocks do. */
+pre.mermaid[data-processed] { overflow-x: auto; }
 /* Inside diagrams (Mermaid's label classes, not scoped to pre.mermaid, as Mermaid also measures labels outside it):
    <code> for paths and names, in the code font and colour; <i> for explanations, dimmed; edge labels in italics. */
 :is(.nodeLabel, .edgeLabel, .cluster-label) code {

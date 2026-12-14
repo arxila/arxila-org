@@ -98,9 +98,12 @@ differ from the files' paths, with `permalinks` (for example `/:sections[1:]/:co
   the site's `markup.highlight` says: Hugo does not apply a theme's `markup` settings to the sites using it).
   Commands are shown in a terminal window: `bash`, `sh`, `shell`, `zsh` and `console` blocks in the style of macOS,
   `powershell` blocks in the style of Windows Terminal, and `text` blocks that start with a `$ ` prompt (commands with
-  their output) as a shell session, whose Copy button copies the commands only.
+  their output) as a shell session, whose Copy button copies the commands only. In a shell session, long lines wrap,
+  as a terminal wraps them, and the rest of a wrapped line is indented.
 - **Diagrams** can mark parts of their labels with `<b>` (titles), `<code>` (paths and names) and `<i>` (notes).
-- **Mermaid** blocks are drawn in the browser (see "Mermaid"); without JavaScript, their source shows as text.
+- **Mermaid** blocks are drawn in the browser (see "Mermaid"); without JavaScript, their source shows as text. A
+  diagram shrinks to fit the column down to 70% of its size, so that its labels stay readable; a wider one scrolls
+  sideways.
 - Raw HTML in Markdown is left out (Hugo's default): GitHub would not show most of it either. A site that wants a
   richer home page than Markdown gives can have its own `layouts/home.html`.
 - **Home page**: with block attributes enabled (`[markup.goldmark.parser.attribute] block = true` in the site's
